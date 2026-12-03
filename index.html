@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DSA Practice Tracker</title>
+<style>
+:root{--primary:#047857;--primary-700:#065F46;--primary-50:#ECFDF5;--g50:#F9FAFB;--g100:#F3F4F6;--g200:#E5E7EB;--g300:#D1D5DB;--g600:#4B5563;--g900:#111827;--danger-bg:#FEF2F2;--info-bg:#F0F9FF;--warn-bg:#FFFBEB;
+--bg:var(--g50);--surface:#fff;--border:var(--g200);--text:var(--g900);--muted:var(--g600);
+--font:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+--r-md:8px;--r-lg:12px;--shadow:0 1px 2px rgba(16,24,40,.06);--ring:0 0 0 3px color-mix(in srgb,var(--primary) 35%,transparent)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;font:16px/1.5 var(--font);color:var(--text);background:var(--bg)}
+.wrap{max-width:1200px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:1.5rem;line-height:1.25;font-weight:600;margin:0}
+.muted{color:var(--muted);font-size:.875rem;margin:0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.who{display:flex;align-items:center;gap:12px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--shadow);padding:16px}
+:focus-visible{outline:none;box-shadow:var(--ring)}
+.btn{font:inherit;font-size:.875rem;font-weight:500;padding:8px 16px;min-height:40px;border-radius:var(--r-md);border:1px solid var(--g300);background:var(--surface);color:var(--text);cursor:pointer}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:#fff}
+.btn.primary:hover{background:var(--primary-700)}
+input,select{font:inherit;font-size:.875rem;padding:8px 12px;min-height:40px;border:1px solid var(--g300);border-radius:var(--r-md);background:var(--surface);color:var(--text)}
+.banner{padding:12px 16px;border-radius:var(--r-md);margin-bottom:16px;font-size:.875rem;border:1px solid}
+.banner.info{background:var(--info-bg);color:#075985;border-color:#BAE6FD}
+.banner.danger{background:var(--danger-bg);color:#991B1B;border-color:#FECACA}
+.prog{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;font-weight:600}
+.track{height:8px;background:var(--g100);border-radius:9999px;overflow:hidden}
+#bar{height:100%;width:0;background:var(--primary);transition:width 160ms ease-out}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+.tools input{flex:1 1 220px}
+.tablewrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--shadow);overflow:hidden}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:.75rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);background:var(--g50);padding:12px 16px;border-bottom:1px solid var(--border)}
+td{padding:12px 16px;border-bottom:1px solid var(--border);vertical-align:top}
+.sn{width:64px;color:var(--muted);font-variant-numeric:tabular-nums}
+.ck{width:72px;text-align:center}
+input[type=checkbox]{width:20px;height:20px;min-height:0;padding:0;accent-color:var(--primary);cursor:pointer}
+.pt{font-weight:500}
+.tag{margin-left:8px;font-size:.75rem;padding:2px 8px;border-radius:9999px;background:var(--warn-bg);color:#92400E}
+.topic{display:block;font-size:.75rem;color:var(--muted)}
+code{font:.8125rem/1.5 var(--mono);overflow-wrap:anywhere}
+tr.done{background:var(--primary-50)}
+tr.done .pt{color:var(--muted);text-decoration:line-through}
+.empty{padding:32px;text-align:center}
+#auth{max-width:400px;margin:48px auto}
+#auth label{display:block;font-size:.875rem;font-weight:500;margin-bottom:16px}
+#auth input{width:100%;margin-top:4px}
+#auth .row{display:flex;gap:8px}
+#auth .row .btn{flex:1}
+#authErr{color:#991B1B;font-size:.875rem;min-height:1.5em;margin:0 0 8px}
+@media(max-width:767px){
+thead{display:none}table,tbody{display:block}
+tr{display:grid;grid-template-columns:32px 1fr 32px;grid-template-areas:"sn pb ck" ". i i" ". o o";gap:4px 8px;padding:12px;border-bottom:1px solid var(--border)}
+td{padding:0;border:0;width:auto}
+.sn{grid-area:sn}.pb{grid-area:pb}.ck{grid-area:ck;text-align:right}.i{grid-area:i}.o{grid-area:o}
+.io::before{content:attr(data-l) ": ";color:var(--muted);font-size:.75rem}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="top">
+    <div><h1>DSA Practice Tracker</h1><p class="muted">Tick a problem once you have solved it.</p></div>
+    <div class="who"><span id="user" class="muted"></span><button class="btn" id="out" hidden>Sign out</button></div>
+  </header>
+  <div id="banner" class="banner" role="status" hidden></div>
+
+  <section id="auth" class="card" hidden>
+    <h2 style="font-size:1.25rem;margin:0 0 16px">Sign in to save your progress</h2>
+    <form id="authForm">
+      <label>Email<input type="email" name="email" autocomplete="email" required></label>
+      <label>Password<input type="password" name="password" autocomplete="current-password" minlength="6" required></label>
+      <p id="authErr" role="alert"></p>
+      <div class="row"><button class="btn primary" type="submit">Sign in</button><button class="btn" type="button" id="signup">Create account</button></div>
+    </form>
+  </section>
+
+  <section id="app" hidden>
+    <div class="card">
+      <div class="prog"><span id="count"></span><span id="pct"></span></div>
+      <div class="track" role="progressbar" aria-label="Problems solved" aria-valuemin="0" aria-valuemax="100" id="barw"><div id="bar"></div></div>
+    </div>
+    <div class="tools">
+      <input id="q" type="search" placeholder="Search problems…" aria-label="Search problems">
+      <select id="topic" aria-label="Topic"></select>
+      <select id="lv" aria-label="Level"><option value="">All problems</option><option value="core">Core set (1–100)</option><option value="must">Must-do only</option></select>
+      <select id="status" aria-label="Status"><option value="all">All status</option><option value="todo">Not solved</option><option value="done">Solved</option></select>
+    </div>
+    <p id="loading" class="muted" hidden>Loading your progress…</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>S.No</th><th>Problem</th><th>Input</th><th>Output</th><th style="text-align:center">Solved</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <p id="empty" class="empty muted" hidden>No problems match your filters.</p>
+    </div>
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+/* 1) Paste your Supabase project values (Project Settings → API). The anon key is public; never use service_role here. */
+const SUPABASE_URL = 'https://qtqgzirlzvrncdpitzyj.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_pFkVliZSmFhQPNru6qZfeg__wQhidBJ';
+
+/* [S.No, level(0 none,1 core,2 must-do), topic, problem, input, output, hint] */
+const D = [[1,1,"Arrays","Find the largest element in an array","[10,25,7,42,18]","42","Traverse once and keep the maximum."],[2,1,"Arrays","Find the second largest element","[10,25,7,42,18]","25","Track largest and second largest in one pass."],[3,1,"Arrays","Check if an array is sorted","[1,2,3,4,5]","true","Compare every element with its previous element."],[4,1,"Arrays","Remove duplicates from a sorted array","[1,1,2,2,3]","[1,2,3]","Use two pointers to overwrite duplicates."],[5,1,"Arrays","Move all zeroes to the end","[0,1,0,3,12]","[1,3,12,0,0]","Keep a write index for non-zero values."],[6,1,"Arrays","Left rotate an array by one position","[1,2,3,4,5]","[2,3,4,5,1]","Store the first element and shift left."],[7,1,"Arrays","Left rotate an array by K positions","arr=[1,2,3,4,5], k=2","[3,4,5,1,2]","Use reversal or k modulo n."],[8,1,"Arrays","Right rotate an array by K positions","arr=[1,2,3,4,5], k=2","[4,5,1,2,3]","Use reversal or k modulo n."],[9,1,"Arrays","Find the missing number","[1,2,4,5]","3","Use sum or XOR of indices and values."],[10,1,"Arrays","Find the number that appears once","[4,1,2,1,2]","4","XOR all values."],[11,1,"Arrays","Find the maximum and minimum element","[5,2,9,1,7]","Max=9, Min=1","Maintain min and max during one traversal."],[12,1,"Arrays","Find the second smallest element","[5,2,9,1,7]","2","Track smallest and second smallest."],[13,2,"Arrays","Find the majority element","[2,2,1,1,1,2,2]","2","Use Boyer-Moore voting."],[14,2,"Arrays","Find the maximum subarray sum","[-2,1,-3,4,-1,2,1,-5,4]","6","Apply Kadane's algorithm."],[15,2,"Arrays","Find the maximum profit from buying and selling stock","[7,1,5,3,6,4]","5","Track the minimum price and best profit."],[16,1,"Arrays","Find the union of two sorted arrays","A=[1,2,4], B=[2,4,6]","[1,2,4,6]","Use two pointers and skip duplicates."],[17,1,"Arrays","Find the intersection of two arrays","A=[1,2,2,3], B=[2,2,4]","[2,2]","Compare sorted values with two pointers."],[18,1,"Arrays","Find all leaders in an array","[16,17,4,3,5,2]","[17,5,2]","Traverse from right while tracking the maximum."],[19,1,"Arrays","Rearrange array elements by sign","[-1,2,-3,4]","[2,4,-1,-3]","Separate positive and negative values, then merge."],[20,1,"Arrays","Find the maximum consecutive 1s","[1,1,0,1,1,1]","3","Maintain a running count and maximum."],[21,1,"Arrays","Find the duplicate number","[1,3,4,2,2]","2","Use Floyd's cycle detection or counting."],[22,2,"Arrays","Find two numbers whose sum equals a target","arr=[2,7,11,15], target=9","[0,1]","Store complements in a HashMap."],[23,2,"Arrays","Find three numbers whose sum equals zero","[-1,0,1,2,-1,-4]","[[-1,-1,2],[-1,0,1]]","Sort, then fix one value and use two pointers."],[24,2,"Arrays","Find the longest consecutive sequence","[100,4,200,1,3,2]","4","Use a HashSet and start only at sequence beginnings."],[25,1,"Arrays","Find the product of array elements except itself","[1,2,3,4]","[24,12,8,6]","Use prefix and suffix products."],[26,1,"Strings","Reverse a string","hello","olleh","Use two pointers or StringBuilder."],[27,1,"Strings","Check whether a string is a palindrome","madam","true","Compare characters from both ends."],[28,1,"Strings","Count vowels and consonants","Hello World","Vowels=3, Consonants=7","Traverse and classify alphabetic characters."],[29,1,"Strings","Count frequency of characters","banana","{\"a\":3,\"n\":2,\"b\":1}","Use a HashMap or frequency array."],[30,1,"Strings","Remove duplicate characters","programming","progamin","Use a boolean set while preserving order."],[31,1,"Strings","Find the first non-repeating character","swiss","w","Count frequencies, then scan again."],[32,1,"Strings","Check whether two strings are anagrams","listen,\"silent\"","true","Compare character frequencies."],[33,1,"Strings","Find the longest common prefix","flower,\"flow\",\"flight\"","fl","Shrink the prefix until all strings match."],[34,1,"Strings","Reverse words in a string","the sky is blue","blue is sky the","Split/scan words and reverse their order."],[35,1,"Strings","Check whether one string is a rotation of another","waterbottle,\"erbottlewat\"","true","Check whether s2 occurs in s1+s1."],[36,2,"Strings","Find the longest substring without repeating characters","abcabcbb","3","Use a sliding window and last-seen positions."],[37,1,"Strings","Find the longest palindromic substring","babad","bab or \"aba\"","Expand around every possible center."],[38,1,"Strings","Count palindromic substrings","aaa","6","Expand around each center and count."],[39,1,"Strings","Convert Roman numerals to integer","MCMXCIV","1994","Compare each symbol with the next symbol."],[40,1,"Strings","Convert integer to Roman numeral","(1994)","MCMXCIV","Greedily subtract the largest Roman value."],[41,1,"Strings","Implement string-to-integer conversion","-42","-42","Skip spaces, read sign, then digits with overflow checks."],[42,1,"Strings","Check whether two strings are isomorphic","egg,\"add\"","true","Maintain two-way character mappings."],[43,2,"Strings","Group anagrams","[\"eat\",\"tea\",\"tan\",\"ate\",\"nat\",\"bat\"]","[[\"eat\",\"tea\",\"ate\"],[\"tan\",\"nat\"], [\"bat\"]]","Use sorted strings or frequency signatures as keys."],[44,1,"Strings","Find all permutations of a string","abc","[\"abc\",\"acb\",\"bac\",\"bca\",\"cab\", \"cba\"]","Backtrack by choosing unused characters."],[45,1,"Strings","Implement substring search","hello,\"ll\"","2","Try matching from each possible starting index."],[46,2,"HashMap / HashSet","Two Sum","nums=[2,7,11,15], target=9","[0,1]","Store each value's complement in a HashMap."],[47,1,"HashMap / HashSet","Contains Duplicate","[1,2,3,1]","true","Insert values into a HashSet."],[48,1,"HashMap / HashSet","Valid Anagram","anagram,\"nagaram\"","true","Compare frequency maps."],[49,1,"HashMap / HashSet","Frequency of elements in an array","[1,2,2,3,3,3]","{1:1,2:2,3:3}","Build a HashMap of value to count."],[50,1,"HashMap / HashSet","First unique character","leetcode","l","Count first, then find the first count of one."],[51,1,"HashMap / HashSet","Intersection of two arrays","[1,2,2,1],[2,2]","[2]","Use a set or frequency map."],[52,1,"HashMap / HashSet","Find duplicate elements","[1,2,3,2,4,3]","[2,3]","Track previously seen values."],[53,2,"HashMap / HashSet","Longest consecutive sequence","[100,4,200,1,3,2]","4","Use a HashSet and extend only from sequence starts."],[54,2,"HashMap / HashSet","Group Anagrams","[\"eat\",\"tea\",\"tan\",\"ate\",\"nat\",\"bat\"]","grouped anagrams","Identify the pattern, choose the appropriate data structure, and handle edge cases."],[55,2,"HashMap / HashSet","Subarray Sum Equals K","nums=[1,2,3], k=3","2","Store prefix-sum frequencies."],[56,1,"HashMap / HashSet","Longest subarray with sum zero","nums=[1,-1,3,1,-4],","4","Store the first index for each prefix sum."],[57,1,"HashMap / HashSet","Count number of subarrays with given sum","nums=[1,1,1], k=2","2","Use prefix sum plus frequency map."],[58,1,"HashMap / HashSet","Top K Frequent Elements","[1,1,1,2,2,3], k=2","[1,2]","Count frequencies and use a heap/buckets."],[59,1,"HashMap / HashSet","Isomorphic Strings","egg,\"add\"","true","Maintain mappings in both directions."],[60,1,"HashMap / HashSet","Longest substring with at most K distinct characters","eceba, k=2","3","Expand and shrink a frequency-map window."],[61,1,"Two Pointers","Two Sum in a sorted array","nums=[2,7,11,15], target=9","[0,1]","Move left/right pointers based on the sum."],[62,1,"Two Pointers","Remove duplicates from sorted array","[1,1,2,2,3]","[1,2,3]","Use slow and fast pointers."],[63,1,"Two Pointers","Move zeroes","[0,1,0,3,12]","[1,3,12,0,0]","Write non-zero values first, then fill zeros."],[64,1,"Two Pointers","Valid palindrome","A man, a plan, a canal: Panama","true","Use two pointers while ignoring non-alphanumeric characters."],[65,1,"Two Pointers","Reverse vowels of a string","hello","eo","Move two pointers until both point to vowels."],[66,2,"Two Pointers","Container With Most Water","[1,8,6,2,5,4,8,3,7]","49","Move the pointer at the shorter height."],[67,2,"Two Pointers","3Sum","[-1,0,1,2,-1,-4]","[[-1,-1,2],[-1,0,1]]","Sort, fix one number, and use two pointers."],[68,1,"Two Pointers","4Sum","[1,0,-1,0,-2,2], target=0","[[-2,-1,1,2],[-2,0,0,2],[-1,0,0,1]]","Sort, fix two numbers, and use two pointers."],[69,1,"Two Pointers","Sort colors","[2,0,2,1,1,0]","[0,0,1,1,2,2]","Use the Dutch National Flag algorithm."],[70,2,"Two Pointers","Trapping Rain Water","[4,2,0,3,2,5]","9","Use two pointers with left/right maximums."],[71,1,"Sliding Window","Maximum sum subarray of size K","[2,1,5,1,3,2], k=3","9","Maintain a fixed-size sliding window sum."],[72,1,"Sliding Window","Maximum number of consecutive 1s","[1,1,1,0,0,1,1]","3","Use a running count of ones."],[73,2,"Sliding Window","Longest substring without repeating characters","abcabcbb","3","Identify the pattern, choose the appropriate data structure, and handle edge cases."],[74,1,"Sliding Window","Longest substring with at most K distinct characters","eceba, k=2","3","Expand and shrink a frequency-map window."],[75,1,"Sliding Window","Minimum size subarray sum","[2,3,1,2,4,3], target=7","2","Shrink the window while sum meets the target."],[76,1,"Sliding Window","Maximum average subarray","[1,12,-5,-6,50,3], k=4","12.75","Maximize the fixed-size window sum."],[77,1,"Sliding Window","Permutation in String","ab,\"eidbaooo\"","true","Compare fixed-size frequency windows."],[78,1,"Sliding Window","Find all anagrams in a string","cbaebabacd,\"abc\"","[0,6]","Use a sliding frequency window."],[79,2,"Sliding Window","Minimum Window Substring","ADOBECODEBANC,\"ABC\"","BANC","Expand until valid, then shrink for minimum length."],[80,1,"Sliding Window","Longest Repeating Character Replacement","AABABBA, k=1","4","Track max frequency in the current window."],[81,2,"Binary Search","Binary Search","nums=[-1,0,3,5,9,12], target=9","4","Compare the target with the middle element."],[82,1,"Binary Search","Search Insert Position","nums=[1,3,5,6], target=2","1","Binary search for the first position >= target."],[83,1,"Binary Search","Find first and last position of an element","nums=[5,7,7,8,8,10], target=8","[3,4]","Run binary search twice for bounds."],[84,1,"Binary Search","Count occurrences in a sorted array","nums=[1,2,2,2,3], target=2","3","Find first and last positions."],[85,1,"Binary Search","Find the first occurrence","nums=[1,2,2,3], target=2","1","When matched, continue searching left."],[86,1,"Binary Search","Find the last occurrence","nums=[1,2,2,3], target=2","2","When matched, continue searching right."],[87,2,"Binary Search","Search in a rotated sorted array","nums=[4,5,6,7,0,1,2], target=0","4","Identify which half is sorted."],[88,1,"Binary Search","Find minimum in a rotated sorted array","[4,5,6,7,0,1,2]","0","Use the sorted-half property."],[89,1,"Binary Search","Find the rotation count","[15,18,2,3,6,12]","2","The minimum element's index is the rotation count."],[90,1,"Binary Search","Find a peak element","[1,2,1,3,5,6,4]","5","Move toward the side with a larger neighbor."],[91,1,"Binary Search","Find square root of a number","16","4","Binary search the integer answer."],[92,1,"Binary Search","Find Kth missing positive number","arr=[2,3,4,7,11], k=5","9","Binary search using missing count."],[93,2,"Binary Search","Koko Eating Bananas","piles=[3,6,7,11], h=8","4","Binary search the minimum eating speed."],[94,1,"Binary Search","Capacity to Ship Packages Within D Days","weights=[1,2,3,4,5,6,7,8,9,10], days=5","15","Binary search the minimum capacity."],[95,1,"Binary Search","Median of Two Sorted Arrays","A=[1,3], B=[2]","2.0","Binary search the partition in the smaller array."],[96,1,"Linked List","Create and traverse a linked list","[1,2,3]","1 -> 2 -> 3","Create nodes and follow next pointers."],[97,1,"Linked List","Insert a node at beginning","1 -> 2 -> 3","0 -> 1 -> 2 -> 3","Point the new node to the current head."],[98,1,"Linked List","Insert a node at end","1 -> 2 -> 3","1 -> 2 -> 3 -> 4","Traverse to the last node and attach the new node."],[99,1,"Linked List","Delete a node","1 -> 2 -> 3, delete 2","1 -> 3","Reconnect the previous node to the next node."],[100,1,"Linked List","Search for an element","1 -> 2 -> 3, search 2","true","Traverse until the value is found."],[101,0,"Linked List","Reverse a linked list","1 -> 2 -> 3","3 -> 2 -> 1","Reverse next pointers iteratively."],[102,0,"Linked List","Find the middle of a linked list","1 -> 2 -> 3 -> 4 -> 5","3","Use slow and fast pointers."],[103,0,"Linked List","Detect a cycle","1 -> 2 -> 3 -> 4, cycle at 2","true","Use Floyd's slow and fast pointers."],[104,0,"Linked List","Find the starting point of a cycle","1 -> 2 -> 3 -> 4, cycle at 2","node 2","After detection, reset one pointer to head."],[105,0,"Linked List","Merge two sorted linked lists","1 -> 2 -> 4, 1 -> 3 -> 4","1 -> 1 -> 2 -> 3 -> 4 -> 4","Choose the smaller current node each time."],[106,0,"Linked List","Remove Nth node from the end","1 -> 2 -> 3 -> 4 -> 5, n=2","1 -> 2 -> 3 -> 5","Use two pointers with an n-node gap."],[107,0,"Linked List","Check whether linked list is palindrome","1 -> 2 -> 2 -> 1","true","Find middle, reverse second half, compare."],[108,0,"Linked List","Add two numbers represented by linked lists","2 -> 4 -> 3 + 5 -> 6 -> 4","7 -> 0 -> 8","Add digit by digit with carry."],[109,0,"Linked List","Sort a linked list","4 -> 2 -> 1 -> 3","1 -> 2 -> 3 -> 4","Use merge sort for linked lists."],[110,0,"Linked List","Find intersection of two linked lists","1 -> 2 -> 3 -> 4, 9 -> 3 -> 4","node 3","Switch heads when pointers reach the end."],[111,0,"Stack & Queue","Implement stack using array","[1,2,3]","push/pop gives 3,2,1","Maintain a top index."],[112,0,"Stack & Queue","Implement queue using array","[1,2,3]","dequeue gives 1,2,3","Maintain front/rear indices or circular storage."],[113,0,"Stack & Queue","Implement stack using linked list","[1,2,3]","push/pop gives 3,2,1","Push and pop at the head."],[114,0,"Stack & Queue","Implement queue using linked list","[1,2,3]","dequeue gives 1,2,3","Maintain front and rear pointers."],[115,0,"Stack & Queue","Implement stack using queues","push 1,2,3 then pop","3,2,1","Use one or two queues to simulate LIFO."],[116,0,"Stack & Queue","Implement queue using stacks","enqueue 1,2,3 then dequeue","1,2,3","Use input and output stacks."],[117,0,"Stack & Queue","Valid Parentheses","()[]{}","true","Push opening brackets and match closing brackets."],[118,0,"Stack & Queue","Min Stack","push 5,3,7; getMin","3","Store current minimum along with stack values."],[119,0,"Stack & Queue","Next Greater Element","[4,5,2,25]","[5,25,25,-1]","Use a monotonic decreasing stack."],[120,0,"Stack & Queue","Next Smaller Element","[4,5,2,25]","[2,2,-1,-1]","Use a monotonic increasing stack."],[121,0,"Stack & Queue","Stock Span Problem","[100,80,60,70,60,75,85]","[1,1,1,2,1,4,6]","Maintain a stack of indices with decreasing prices."],[122,0,"Stack & Queue","Daily Temperatures","[73,74,75,71,69,72,76,73]","[1,1,4,2,1,1,0,0]","Use a monotonic stack of unresolved indices."],[123,0,"Stack & Queue","Largest Rectangle in Histogram","[2,1,5,6,2,3]","10","Use a monotonic stack of bar indices."],[124,0,"Stack & Queue","Evaluate Reverse Polish Notation","[\"2\",\"1\",\"+\",\"3\",\"*\"]","9","Push operands and apply operators."],[125,0,"Stack & Queue","Sliding Window Maximum","[1,3,-1,-3,5,3,6,7], k=3","[3,3,5,5,6,7]","Use a decreasing deque of indices."],[126,0,"Recursion & Backtracking","Print numbers using recursion","n=5","1 2 3 4 5","Print n after recursively processing n-1."],[127,0,"Recursion & Backtracking","Calculate factorial","n=5","120","Base case n<=1; multiply by factorial(n-1)."],[128,0,"Recursion & Backtracking","Calculate Fibonacci","n=7","13","Use recursion for practice; later optimize with memoization."],[129,0,"Recursion & Backtracking","Reverse a string recursively","hello","olleh","Swap ends and recurse inward."],[130,0,"Recursion & Backtracking","Check palindrome recursively","madam","true","Compare ends and recurse inward."],[131,0,"Recursion & Backtracking","Sum of digits using recursion","12345","15","Add last digit to the recursive result."],[132,0,"Recursion & Backtracking","Calculate power recursively","2^10","1024","Use exponentiation by squaring."],[133,0,"Recursion & Backtracking","Generate all subsequences","[1,2,3]","[[],[1],[2],[3],[1,2],[1,3],[2,3],[1, 2,3]]","At each index choose include or exclude."],[134,0,"Recursion & Backtracking","Generate all subsets","[1,2]","[[],[1],[2],[1,2]]","Backtrack with include/exclude choices."],[135,0,"Recursion & Backtracking","Generate all permutations","[1,2,3]","6 permutations","Swap each candidate into the current position."],[136,0,"Recursion & Backtracking","Combination Sum","candidates=[2,3,6,7], target=7","[[2,2,3],[7]]","Backtrack while remaining target is non-negative."],[137,0,"Recursion & Backtracking","Letter combinations of a phone number","23","['ad','ae','af','bd',...]","Map each digit to letters and backtrack."],[138,0,"Recursion & Backtracking","Generate valid parentheses","n=3","((())),\"(()())\",...","Track open/close counts and only add valid choices."],[139,0,"Recursion & Backtracking","N-Queens","n=4","2 solutions","Place one queen per row and check columns/diagonals."],[140,0,"Recursion & Backtracking","Sudoku Solver","4x4 Sudoku board","Solved valid Sudoku","Try valid digits and backtrack on conflicts."],[141,0,"Trees / BST","Create a binary tree","[1,2,3]","root with children 2 and 3","Build nodes and connect left/right children."],[142,0,"Trees / BST","Preorder traversal","[1,2,3]","[1,2,3]","Visit root, left, then right."],[143,0,"Trees / BST","Inorder traversal","[1,2,3]","[2,1,3]","Visit left, root, then right."],[144,0,"Trees / BST","Postorder traversal","[1,2,3]","[2,3,1]","Visit left, right, then root."],[145,0,"Trees / BST","Level-order traversal","[1,2,3,4,5]","[[1],[2,3],[4,5]]","Use a queue level by level."],[146,0,"Trees / BST","Maximum depth of binary tree","[3,9,20,null,null,15,7]","3","Depth = 1 + max(left depth, right depth)."],[147,0,"Trees / BST","Minimum depth of binary tree","[3,9,20,null,null,15,7]","2","Find the shortest root-to-leaf path."],[148,0,"Trees / BST","Count nodes in a binary tree","[1,2,3]","3","Return 1 plus counts of both subtrees."],[149,0,"Trees / BST","Count leaf nodes","[1,2,3]","2","Count nodes with no children."],[150,0,"Trees / BST","Check if two trees are identical","[1,2,3] vs [1,2,3]","true","Compare values and both subtrees recursively."],[151,0,"Trees / BST","Invert a binary tree","[4,2,7,1,3,6,9]","[4,7,2,9,6,3,1]","Swap left and right recursively."],[152,0,"Trees / BST","Check whether tree is balanced","[3,9,20,null,null,15,7]","true","Return height and detect imbalance bottom-up."],[153,0,"Trees / BST","Diameter of binary tree","[1,2,3,4,5]","3","Track max left height + right height."],[154,0,"Trees / BST","Maximum path sum","[-10,9,20,null,null,15,7]","42","Compute best downward path and update global maximum."],[155,0,"Trees / BST","Zigzag level-order traversal","[3,9,20,null,null,15,7]","[[3],[20,9,15,7]]","Alternate traversal direction at each level."],[156,0,"Trees / BST","Right view of binary tree","[1,2,3,null,5,null,4]","[1,3,4]","Take the last visible node at each level."],[157,0,"Trees / BST","Left view of binary tree","[1,2,3,null,5,null,4]","[1,3,4]","Take the first visible node at each level."],[158,0,"Trees / BST","Boundary traversal","[1,2,3,4,5,null,6,7]","boundary order","Collect root, left boundary, leaves, and reversed right boundary."],[159,0,"Trees / BST","Vertical order traversal","[3,9,20,null,null,15,7]","vertical columns","Group nodes by horizontal distance."],[160,0,"Trees / BST","Lowest Common Ancestor","root=[3,5,1,6,2,0,8,null,null,7,4], p=5,q=1","3","Return when either target is found and combine subtree results."],[161,0,"Trees / BST","Validate Binary Search Tree","[2,1,3]","true","Carry valid lower and upper bounds."],[162,0,"Trees / BST","Search in BST","[4,2,7,1,3] target=3","3","Choose left or right based on target."],[163,0,"Trees / BST","Insert into BST","[4,2,7,1,3] insert 5","[4,2,7,1,3,5]","Recursively find the correct null position."],[164,0,"Trees / BST","Delete node from BST","[5,3,6,2,4] delete 3","BST after deletion","Handle zero/one child and replace two-child node with successor."],[165,0,"Trees / BST","Kth smallest element in BST","[5,3,6,2,4,1] k=3","4","Inorder traversal visits BST nodes in sorted order."],[166,0,"Heap / Priority Queue","Implement a Min Heap","[3,1,6,5,2,4]","[1,2,4,5,3,6] min-heap","Maintain heap order while bubbling up/down."],[167,0,"Heap / Priority Queue","Implement a Max Heap","[3,1,6,5,2,4]","[6,5,4,1,2,3] max-heap","Maintain reverse heap order while bubbling up/down."],[168,0,"Heap / Priority Queue","Find Kth largest element","[3,2,1,5,6,4], k=2","5","Use a min-heap of size k."],[169,0,"Heap / Priority Queue","Find Kth smallest element","[3,2,1,5,6,4], k=2","2","Use a max-heap of size k."],[170,0,"Heap / Priority Queue","Top K frequent elements","[1,1,1,2,2,3], k=2","[1,2]","Count and keep the k highest frequencies."],[171,0,"Heap / Priority Queue","Merge K sorted arrays","[[1,4,5],[1,3,4],[2,6]]","[1,1,2,3,4,4,5,6]","Use a min-heap containing the current element from each array."],[172,0,"Heap / Priority Queue","Merge K sorted linked lists","[1,4,5],[1,3,4],[2,6]","[1,1,2,3,4,4,5,6]","Put each list head into a min-heap."],[173,0,"Heap / Priority Queue","Find median from a data stream","[1,2,3] then add 4","2.5","Use two heaps: max-heap left and min-heap right."],[174,0,"Heap / Priority Queue","K closest points to origin","[[1,3],[2,2],[3,1]], k=2","[[1,3],[2,2]]","Compare squared distances and maintain k points."],[175,0,"Heap / Priority Queue","Task Scheduler","tasks=[A,A,A,B,B,B], n=2","8","Use frequency counts and a max-heap."],[176,0,"Graphs","Represent a graph using adjacency matrix","V=3, edges=(0,1),(1,2)","3x3 adjacency matrix","Create VxV and mark edges."],[177,0,"Graphs","Represent a graph using adjacency list","V=3, edges=(0,1),(1,2)","0:[1],1:[0,2],2:[1]","Create a list of neighbors for every vertex."],[178,0,"Graphs","Breadth First Search — BFS","V=5, edges=(0,1),(0,2),(1,3),(2,4), start=0","[0,1,2,3,4]","Use a queue and visited array."],[179,0,"Graphs","Depth First Search — DFS","same graph, start=0","[0,1,3,2,4]","Use recursion or an explicit stack."],[180,0,"Graphs","Number of connected components","V=5, edges=(0,1),(1,2),(3,4)","2 components","Run DFS/BFS from each unvisited vertex."],[181,0,"Graphs","Number of islands","grid=[[1,1,0],[0,1,0],[1,0,1]]","3","DFS/BFS each unvisited land cell."],[182,0,"Graphs","Flood Fill","image=[[1,1,1],[1,1,0],[1,0,1]], sr=1,sc=1,color=2","[[2,2,2],[2,2,0],[2,0,1]]","DFS/BFS from the starting cell and recolor matching cells."],[183,0,"Graphs","Detect cycle in an undirected graph","edges=(0,1),(1,2),(2,0)","true","Track parent during DFS/BFS."],[184,0,"Graphs","Detect cycle in a directed graph","edges=0->1,1->2,2->0","true","Use a recursion-stack/3-state array."],[185,0,"Graphs","Topological Sort using DFS","0->1,0->2,1->3,2->3","[0,2,1,3]","Push a node after visiting all dependencies."],[186,0,"Graphs","Topological Sort using BFS","same DAG","[0,2,1,3]","Use indegrees and Kahn's algorithm."],[187,0,"Graphs","Course Schedule","courses=2, prereq=[[1,0]]","true","Check whether prerequisite graph has a cycle."],[188,0,"Graphs","Shortest path in an unweighted graph","edges 0-1,1-2, start=0","[0,1,2]","Use BFS from the source."],[189,0,"Graphs","Dijkstra's Algorithm","graph 0->1(4),0->2(1),2->1(2)","distance to 1 = 3","Relax edges using a min-priority queue."],[190,0,"Graphs","Bellman-Ford Algorithm","graph with negative edge","shortest distances / detect negative cycle","Relax all edges V-1 times and check one more time."],[191,0,"Graphs","Floyd-Warshall Algorithm","graph 3x3","all-pairs shortest path matrix","Try every vertex as an intermediate node."],[192,0,"Graphs","Minimum Spanning Tree — Prim's Algorithm","weighted graph","MST total weight","Grow the MST using the cheapest outgoing edge."],[193,0,"Graphs","Minimum Spanning Tree — Kruskal's Algorithm","weighted graph","MST total weight","Sort edges and use Union-Find."],[194,0,"Graphs","Word Ladder","hit,\"hot\",\"dot\",\"dog\",\"cog\"","5","BFS through one-letter transformations."],[195,0,"Graphs","Rotten Oranges","grid=[[2,1,1],[1,1,0],[0,1,1]]","4 minutes","Multi-source BFS from all rotten oranges."],[196,0,"Greedy","Assign Cookies","g=[1,2,3], s=[1,1]","1","Sort both arrays and greedily match smallest suitable cookie."],[197,0,"Greedy","Lemonade Change","[5,5,5,10,20]","true","Track available $5 and $10 bills."],[198,0,"Greedy","Jump Game","[2,3,1,1,4]","true","Track the farthest reachable index."],[199,0,"Greedy","Jump Game II","[2,3,1,1,4]","2 jumps","Expand the current reachable range greedily."],[200,0,"Greedy","Gas Station","gas=[1,2,3,4,5], cost=[3,4,5,1,2]","3","Reset start when cumulative gas becomes negative."],[201,0,"Greedy","Activity Selection","activities=(1,2),(3,4),(0,6),(5,7),(8,9)","3 activities","Sort by finish time and select compatible activities."],[202,0,"Greedy","Fractional Knapsack","values=[60,100,120], weights=[10,20,30], W=50","240","Sort by value/weight ratio."],[203,0,"Greedy","Job Sequencing Problem","jobs with deadlines/profits","maximum profit schedule","Schedule high-profit jobs in latest available slots."],[204,0,"Greedy","Minimum number of coins","coins=[1,2,5], amount=11","3","Greedily take largest coins when the denomination system allows it."],[205,0,"Greedy","Merge Overlapping Intervals","[[1,3],[2,6],[8,10],[15,18]]","[[1,6],[8,10],[15,18]]","Sort by start and merge overlapping ranges."],[206,0,"Dynamic Programming","Fibonacci using DP","n=7","13","Store previously computed Fibonacci values."],[207,0,"Dynamic Programming","Climbing Stairs","n=5","8","dp[i] = dp[i-1] + dp[i-2]."],[208,0,"Dynamic Programming","Frog Jump","heights=[10,20,30,10]","20","Try jumps of allowed sizes and memoize states."],[209,0,"Dynamic Programming","Maximum Sum of Non-Adjacent Elements","[2,7,9,3,1]","12","Choose current plus dp[i-2] or skip current."],[210,0,"Dynamic Programming","House Robber","[2,7,9,3,1]","12","Use the same non-adjacent maximum recurrence."],[211,0,"Dynamic Programming","House Robber II","[2,3,2]","3","Solve two linear cases: exclude first or exclude last."],[212,0,"Dynamic Programming","Best Time to Buy and Sell Stock","prices=[7,1,5,3,6,4]","5","Track minimum price and maximum profit."],[213,0,"Dynamic Programming","Coin Change","coins=[1,2,5], amount=11","3","dp[amount] = minimum coins over all denominations."],[214,0,"Dynamic Programming","Coin Change II","coins=[1,2,5], amount=5","4","Count combinations using coin-based DP."],[215,0,"Dynamic Programming","0/1 Knapsack","weights=[1,2,3], values=[6,10,12], W=5","22","For each item choose take or skip."],[216,0,"Dynamic Programming","Unbounded Knapsack","weights=[2,3,4], values=[40,50,60], W=6","120","Allow taking the same item multiple times."],[217,0,"Dynamic Programming","Subset Sum","nums=[2,3,7,8,10], target=11","true","Track whether each sum is reachable."],[218,0,"Dynamic Programming","Partition Equal Subset Sum","[1,5,11,5]","true","Reduce to subset sum of total/2."],[219,0,"Dynamic Programming","Count subsets with given sum","nums=[1,2,3], target=3","2 subsets","DP counts ways to form each sum."],[220,0,"Dynamic Programming","Longest Common Subsequence","abcde,\"ace\"","3","Match characters or take the better previous state."],[221,0,"Dynamic Programming","Longest Common Substring","abc,\"ab\"","2","Reset length to zero when characters differ."],[222,0,"Dynamic Programming","Longest Increasing Subsequence","[10,9,2,5,3,7,101,18]","4","Use DP or patience sorting."],[223,0,"Dynamic Programming","Longest Palindromic Subsequence","bbbab","4","Use interval DP on matching endpoints."],[224,0,"Dynamic Programming","Edit Distance","horse,\"ros\"","3","Use insert, delete, and replace transitions."],[225,0,"Dynamic Programming","Minimum Path Sum","grid=[[1,3,1],[1,5,1],[4,2,1]]","7","Take minimum cost from top or left."],[226,0,"Dynamic Programming","Unique Paths","m=3,n=7","28","dp[i][j] = dp[i-1][j] + dp[i][j-1]."],[227,0,"Dynamic Programming","Unique Paths II","grid=[[0,0,0],[0,1,0],[0,0,0]]","2","Same recurrence, but blocked cells have zero ways."],[228,0,"Dynamic Programming","Triangle","[[2],[3,4],[6,5,7],[4,1,8,3]]","11","Bottom-up DP gives the minimum path."],[229,0,"Dynamic Programming","Matrix Chain Multiplication","dims=[10,20,30,40,30]","26000","Try every split point and minimize multiplication cost."],[230,0,"Dynamic Programming","Word Break","s=\"leetcode\", wordDict=[\"leet\",\"code\"]","true","dp[i] indicates whether prefix i can be segmented."]];
+const P = D.map(([n, l, t, p, i, o, h]) => ({ n, l, t, p, i, o, h }));
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const sb = SUPABASE_URL.startsWith('YOUR_') ? null : supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+let done = new Set(), user = null;
+
+function msg(text, kind = 'danger') {
+  const b = $('#banner');
+  b.hidden = !text; b.textContent = text; b.className = 'banner ' + kind;
+}
+
+async function load() {
+  if (!sb) {
+    try { done = new Set(JSON.parse(localStorage.getItem('dsa_done') || '[]')); } catch { done = new Set(); }
+    return;
+  }
+  const { data, error } = await sb.from('dsa_progress').select('sno').eq('solved', true);
+  if (error) throw error;
+  done = new Set(data.map(r => r.sno));
+}
+
+async function save(n, on) {
+  if (!sb) {
+    try { localStorage.setItem('dsa_done', JSON.stringify([...done])); } catch { /* storage blocked */ }
+    return;
+  }
+  const { error } = await sb.from('dsa_progress').upsert(
+    { user_id: user.id, sno: n, solved: on, solved_at: on ? new Date().toISOString() : null },
+    { onConflict: 'user_id,sno' });
+  if (error) throw error;
+}
+
+function stats() {
+  const n = done.size, pct = Math.round(n / P.length * 100);
+  $('#count').textContent = `${n} / ${P.length} solved`;
+  $('#pct').textContent = pct + '%';
+  $('#bar').style.width = pct + '%';
+  $('#barw').setAttribute('aria-valuenow', pct);
+}
+
+function render() {
+  const q = $('#q').value.trim().toLowerCase(), t = $('#topic').value, lv = $('#lv').value, s = $('#status').value;
+  const list = P.filter(r =>
+    (!t || r.t === t) &&
+    (!lv || (lv === 'core' ? r.l >= 1 : r.l === 2)) &&
+    (s === 'all' || (s === 'done') === done.has(r.n)) &&
+    (!q || (r.p + ' ' + r.t).toLowerCase().includes(q)));
+  $('#rows').innerHTML = list.map(r => {
+    const on = done.has(r.n);
+    return `<tr class="${on ? 'done' : ''}"><td class="sn">${r.n}</td>` +
+      `<td class="pb" title="Hint: ${esc(r.h)}"><span class="pt">${esc(r.p)}</span>${r.l === 2 ? '<span class="tag">Must-do</span>' : ''}<span class="topic">${esc(r.t)}</span></td>` +
+      `<td class="io i" data-l="Input"><code>${esc(r.i)}</code></td><td class="io o" data-l="Output"><code>${esc(r.o)}</code></td>` +
+      `<td class="ck"><input type="checkbox" data-n="${r.n}" ${on ? 'checked' : ''} aria-label="Mark problem ${r.n} as solved"></td></tr>`;
+  }).join('');
+  $('#empty').hidden = list.length > 0;
+}
+
+$('#rows').addEventListener('change', async e => {
+  const cb = e.target.closest('input[type=checkbox]');
+  if (!cb) return;
+  const n = +cb.dataset.n, on = cb.checked, tr = cb.closest('tr');
+  const apply = v => { v ? done.add(n) : done.delete(n); cb.checked = v; tr.classList.toggle('done', v); stats(); };
+  apply(on);
+  try { await save(n, on); msg(sb ? '' : $('#banner').textContent, 'info'); }
+  catch (err) { apply(!on); msg('Could not save: ' + err.message); }
+});
+
+let timer;
+$('#q').addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(render, 300); });
+['#topic', '#lv', '#status'].forEach(s => $(s).addEventListener('change', render));
+
+async function start() {
+  $('#auth').hidden = true; $('#app').hidden = false; $('#loading').hidden = false;
+  try { await load(); } catch (e) { msg('Could not load progress: ' + e.message); }
+  $('#loading').hidden = true;
+  $('#user').textContent = user?.email || '';
+  $('#out').hidden = !user;
+  stats(); render();
+}
+
+function showAuth() {
+  done = new Set();
+  $('#app').hidden = true; $('#auth').hidden = false; $('#out').hidden = true; $('#user').textContent = '';
+}
+
+async function authenticate(fn) {
+  const f = $('#authForm');
+  if (!f.reportValidity()) return;
+  $('#authErr').textContent = '';
+  const { data, error } = await sb.auth[fn]({ email: f.email.value.trim(), password: f.password.value });
+  if (error) { $('#authErr').textContent = error.message; return; }
+  if (fn === 'signUp' && !data.session) $('#authErr').textContent = 'Check your email to confirm your account, then sign in.';
+}
+
+$('#topic').innerHTML = '<option value="">All topics</option>' + [...new Set(P.map(r => r.t))].map(t => `<option>${esc(t)}</option>`).join('');
+
+if (!sb) {
+  msg('Supabase is not configured yet, so progress is saved in this browser only. Add your URL and anon key in the script.', 'info');
+  start();
+} else {
+  $('#authForm').addEventListener('submit', e => { e.preventDefault(); authenticate('signInWithPassword'); });
+  $('#signup').addEventListener('click', () => authenticate('signUp'));
+  $('#out').addEventListener('click', () => sb.auth.signOut());
+  sb.auth.onAuthStateChange((ev, s) => {
+    const u = s?.user || null;
+    if (u?.id === user?.id && ev !== 'INITIAL_SESSION') return;
+    user = u;
+    setTimeout(() => (u ? start() : showAuth()), 0);
+  });
+}
+</script>
+</body>
+</html>
